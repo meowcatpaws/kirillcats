@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🐾</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root {
+    --pink-1:#ffe4ec; --pink-2:#ffc9d9; --pink-3:#ffb3c9; --pink-4:#f7a1bb;
+    --cream:#fff5f7; --brown:#8a5a6b; --shadow:rgba(200,120,150,.25);
+  }
+  html,body { height:100%; overflow:hidden; font-family:'Segoe UI',system-ui,sans-serif; user-select:none; }
+  body { background:#1a1015; }
+
+  /* ===== ДОМИК ===== */
+  #doorScreen { position:fixed; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    background:linear-gradient(160deg,#ffd6e3 0%,#ffb8d0 50%,#ff9ec0 100%);
+    z-index:100; transition:opacity 1s ease, transform 1s ease; }
+  #doorScreen.hidden { opacity:0; transform:scale(1.2); pointer-events:none; }
+  .house { position:relative; width:min(280px,70vw); height:min(340px,60vh);
+    animation:houseFloat 3s ease-in-out infinite; }
+  @keyframes houseFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .roof { position:absolute; top:0; left:50%; transform:translateX(-50%); width:110%; height:45%;
+    background:linear-gradient(160deg,#ff8fb5,#ff6b9d);
+    clip-path:polygon(50% 0%,100% 100%,0% 100%); border-radius:10px; box-shadow:0 6px 20px var(--shadow); }
+  .wall { position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:90%; height:65%;
+    background:linear-gradient(180deg,#fff0f5,#ffe0ea); border-radius:12px;
+    box-shadow:0 10px 30px var(--shadow), inset 0 -8px 20px rgba(255,180,210,.3); }
+  .door { position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:42%; height:48%;
+    background:linear-gradient(160deg,#ffb3c9,#f78fb3);
+    border-radius:50% 50% 8px 8px/30% 30% 8px 8px; border:4px solid #fff; cursor:pointer;
+    transform-origin:left center; transition:transform 1.2s cubic-bezier(.4,0,.2,1);
+    box-shadow:0 4px 15px var(--shadow); display:flex; align-items:center; justify-content:center; }
+  .door.open { transform:translateX(-50%) rotateY(-75deg); }
+  .door::after { content:'🐾'; font-size:1.8rem; }
+  .door::before { content:''; position:absolute; right:12%; top:50%; width:12px; height:12px;
+    background:#fff; border-radius:50%; box-shadow:0 0 0 2px #ff8fb5; }
+  .house-window { position:absolute; width:22%; height:20%;
+    background:radial-gradient(circle at 30% 30%,#fffbe0,#ffe9a8); border-radius:8px;
+    border:3px solid #fff; box-shadow:0 2px 8px var(--shadow); }
+  .house-window.left { top:42%; left:12%; } .house-window.right { top:42%; right:12%; }
+  .door-hint { margin-top:30px; color:#fff; font-size:1.1rem; font-weight:600;
+    text-shadow:0 2px 8px rgba(200,100,140,.4); animation:hintPulse 2s ease-in-out infinite; }
+  @keyframes hintPulse { 0%,100%{opacity:.7} 50%{opacity:1} }
+
+  /* ===== КОМНАТА ===== */
+  #roomScreen { position:fixed; inset:0; opacity:0; pointer-events:none;
+    transition:opacity 1.5s ease; overflow:hidden; }
+  #roomScreen.visible { opacity:1; pointer-events:auto; }
+  .room-bg { position:absolute; inset:0;
+    background:radial-gradient(ellipse at 50% 0%,#fff0f6 0%,#ffe0ec 40%,#ffd0e0 100%);
+    transition:background 1.5s ease, filter 1s ease; }
+  .room-bg.night { background:radial-gradient(ellipse at 50% 0%,#3a2a4a 0%,#2a1f3d 40%,#1f1530 100%); }
+
+  .floor { position:absolute; bottom:0; left:0; right:0; height:32%;
+    background:linear-gradient(180deg,#ffc9d9 0%,#ffb3c9 100%); transition:background 1.5s ease; }
+  .room-bg.night ~ .floor { background:linear-gradient(180deg,#4a3555 0%,#3a2845 100%); }
+  .floor::before { content:''; position:absolute; top:0; left:0; right:0; height:6px; background:rgba(255,255,255,.3); }
+
+  .rug { position:absolute; bottom:8%; left:50%; transform:translateX(-50%);
+    width:min(320px,60vw); height:min(120px,22vw);
+    background:radial-gradient(ellipse,#ffd6e3 0%,#ffb8d0 70%,#ff9ec0 100%);
+    border-radius:50%; box-shadow:0 6px 20px rgba(200,120,150,.3), inset 0 0 0 6px rgba(255,255,255,.5);
+    transition:background 1.5s ease; }
+  .room-bg.night ~ .floor .rug { background:radial-gradient(ellipse,#6a4a75 0%,#5a3a65 70%,#4a2a55 100%); }
+
+  .window { position:absolute; top:8%; left:50%; transform:translateX(-50%);
+    width:min(180px,38vw); height:min(160px,34vw);
+    background:linear-gradient(180deg,#c9e8ff 0%,#a8d8ff 100%); border-radius:12px;
+    border:6px solid #fff; box-shadow:0 4px 20px var(--shadow), inset 0 0 20px rgba(255,255,255,.5);
+    overflow:hidden; cursor:pointer; transition:background 1.5s ease; }
+  .window.night { background:linear-gradient(180deg,#1a1a3a 0%,#2a2a5a 100%); }
+  .window::before { content:''; position:absolute; top:50%; left:0; right:0; height:4px; background:#fff; transform:translateY(-50%); }
+  .window::after { content:''; position:absolute; top:0; bottom:0; left:50%; width:4px; background:#fff; transform:translateX(-50%); }
+  .sun-moon { position:absolute; top:18%; right:22%; width:28%; height:28%; border-radius:50%;
+    background:radial-gradient(circle,#fffbe0,#ffe9a8); box-shadow:0 0 20px rgba(255,240,150,.8);
+    transition:all 1.5s ease; z-index:2; }
+  .window.night .sun-moon { background:radial-gradient(circle,#f0f0ff,#c0c0e0); box-shadow:0 0 20px rgba(200,200,255,.6); }
+  .curtain { position:absolute; top:-6px; width:30%; height:110%;
+    background:linear-gradient(180deg,#ffb3c9,#ff9ec0);
+    border-radius:0 0 50% 50%/0 0 30% 30%; transition:transform 1s ease; z-index:3; }
+  .curtain.left { left:-6px; } .curtain.right { right:-6px; }
+  .window.night .curtain { background:linear-gradient(180deg,#8a5a7a,#6a4060); }
+  .stars { position:absolute; inset:0; opacity:0; transition:opacity 1.5s ease; z-index:1; pointer-events:none; }
+  .window.night .stars { opacity:1; }
+  .star { position:absolute; background:#fff; border-radius:50%; animation:twinkle 2s ease-in-out infinite; }
+  @keyframes twinkle { 0%,100%{opacity:.3} 50%{opacity:1} }
+
+  .nightstand { position:absolute; bottom:30%; left:8%; width:min(90px,18vw); height:min(100px,20vw);
+    background:linear-gradient(160deg,#ffd6e3,#ffb8d0); border-radius:8px;
+    box-shadow:0 4px 15px var(--shadow); cursor:pointer; transition:transform .2s ease; z-index:4; }
+  .nightstand:active { transform:scale(.95); }
+  .nightstand::before { content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:60%; height:30%; background:#fff; border-radius:4px; box-shadow:0 2px 4px rgba(0,0,0,.1); }
+  .envelope { position:absolute; top:-18px; left:50%; transform:translateX(-50%) rotate(-8deg);
+    font-size:min(1.6rem,4vw); animation:envBob 2s ease-in-out infinite; }
+  @keyframes envBob { 0%,100%{transform:translateX(-50%) rotate(-8deg) translateY(0)} 50%{transform:translateX(-50%) rotate(-4deg) translateY(-4px)} }
+
+  .basket { position:absolute; bottom:30%; right:8%; width:min(90px,18vw); height:min(80px,16vw);
+    background:linear-gradient(160deg,#ffe0b8,#ffc98a); border-radius:8px 8px 20px 20px;
+    box-shadow:0 4px 15px var(--shadow); cursor:pointer; transition:transform .2s ease;
+    display:flex; align-items:center; justify-content:center; font-size:min(2rem,5vw); z-index:4; }
+  .basket:active { transform:scale(.95); }
+  .basket::before { content:''; position:absolute; top:-8px; left:10%; right:10%; height:12px;
+    border:3px solid #e8a86b; border-radius:50% 50% 0 0/100% 100% 0 0; border-bottom:none; }
+
+  .bed { position:absolute; bottom:26%; left:50%; transform:translateX(-50%);
+    width:min(220px,50vw); height:min(80px,18vw);
+    background:linear-gradient(160deg,#fff0f5,#ffe0ea); border-radius:12px 12px 8px 8px;
+    box-shadow:0 6px 20px var(--shadow); cursor:pointer; transition:transform .2s ease; z-index:3; }
+  .bed:active { transform:translateX(-50%) scale(.97); }
+  .bed::before { content:''; position:absolute; top:-12px; left:8%; right:8%; height:20px;
+    background:linear-gradient(160deg,#ffb3c9,#ff9ec0); border-radius:50% 50% 0 0/100% 100% 0 0; }
+  .bed::after { content:'💤'; position:absolute; top:-30px; right:10%; font-size:min(1.4rem,3.5vw);
+    opacity:0; transition:opacity .5s ease; }
+  .bed.sleeping::after { opacity:1; animation:zzz 2s ease-in-out infinite; }
+  @keyframes zzz { 0%,100%{transform:translateY(0) scale(1); opacity:.6} 50%{transform:translateY(-8px) scale(1.1); opacity:1} }
+
+  /* ===== КОТИКИ SVG ===== */
+  .cats-area { position:absolute; bottom:34%; left:50%; transform:translateX(-50%);
+    display:flex; gap:min(30px,6vw); align-items:flex-end; z-index:5; }
+  .cat { position:relative; width:min(130px,28vw); height:min(130px,28vw);
+    cursor:pointer; transition:transform .3s ease; filter:drop-shadow(0 6px 12px rgba(200,120,150,.3));
+    animation:catBob 3s ease-in-out infinite; }
+  .cat:active { transform:scale(.92); }
+  @keyframes catBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  .cat.white { animation-delay:0s; } .cat.gray { animation-delay:.5s; }
+  .cat svg { width:100%; height:100%; display:block; overflow:visible; }
+  .cat .eye { transform-origin:center; animation:blink 4s infinite; }
+  .cat.gray .eye { animation-delay:.8s; }
+  @keyframes blink { 0%,92%,100%{transform:scaleY(1)} 95%{transform:scaleY(.1)} }
+  .cat .tail { transform-origin:right center; animation:wag 2.5s ease-in-out infinite; }
+  .cat.gray .tail { animation-delay:.6s; }
+  @keyframes wag { 0%,100%{transform:rotate(0)} 50%{transform:rotate(-12deg)} }
+  .cat.reacting { animation:catReact .6s ease; }
+  @keyframes catReact { 0%{transform:scale(1) rotate(0)} 25%{transform:scale(1.15) rotate(-8deg)} 50%{transform:scale(1.1) rotate(8deg)} 75%{transform:scale(1.05) rotate(-4deg)} 100%{transform:scale(1) rotate(0)} }
+
+  .bubble { position:absolute; top:-10px; left:50%; transform:translateX(-50%);
+    background:rgba(255,255,255,.92); color:#f78fb3; font-weight:700; font-size:min(1rem,3vw);
+    padding:4px 12px; border-radius:16px; white-space:nowrap; pointer-events:none;
+    animation:bubblePop 1.2s ease forwards; box-shadow:0 2px 8px rgba(200,120,150,.2); z-index:10; }
+  @keyframes bubblePop { 0%{opacity:0; transform:translateX(-50%) translateY(0) scale(.5)} 20%{opacity:1; transform:translateX(-50%) translateY(-8px) scale(1)} 80%{opacity:1; transform:translateX(-50%) translateY(-20px) scale(1)} 100%{opacity:0; transform:translateX(-50%) translateY(-30px) scale(.9)} }
+
+  .heart { position:fixed; font-size:min(1.2rem,3vw); pointer-events:none;
+    animation:heartUp 1.8s ease-out forwards; z-index:15; }
+  @keyframes heartUp { 0%{opacity:0; transform:translateY(0) scale(.5)} 15%{opacity:1; transform:translateY(-10px) scale(1)} 100%{opacity:0; transform:translateY(-80px) scale(1.2)} }
+
+  .paw-print { position:fixed; font-size:1.4rem; pointer-events:none; opacity:.7;
+    animation:pawFade 2s ease-out forwards; z-index:20; }
+  @keyframes pawFade { 0%{opacity:.8; transform:scale(.8)} 100%{opacity:0; transform:scale(1.3)} }
+
+  /* ===== ЗАПИСОЧКА ===== */
+  #noteOverlay { position:fixed; inset:0; background:rgba(255,200,220,.5); backdrop-filter:blur(4px);
+    display:flex; align-items:center; justify-content:center; z-index:50;
+    opacity:0; pointer-events:none; transition:opacity .4s ease; padding:20px; }
+  #noteOverlay.visible { opacity:1; pointer-events:auto; }
+  .note-card { background:linear-gradient(160deg,#fffafc,#fff0f5); border-radius:20px;
+    padding:min(36px,6vw) min(44px,8vw); max-width:90vw;
+    box-shadow:0 20px 60px rgba(200,100,140,.35); text-align:center;
+    transform:scale(.7) rotate(-3deg); transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+    position:relative; border:3px solid #ffd6e3; }
+  #noteOverlay.visible .note-card { transform:scale(1) rotate(-1deg); }
+  .note-card::before { content:'💌'; position:absolute; top:-20px; left:50%; transform:translateX(-50%); font-size:2rem; }
+  .note-text { font-size:clamp(1.3rem,4vw,2rem); color:#d05a8a; font-weight:600; line-height:1.4; white-space:pre-wrap; }
+  .note-go-btn { margin-top:20px; background:linear-gradient(160deg,#ff8fb5,#f76b9d); color:#fff;
+    border:none; padding:12px 32px; border-radius:30px; font-size:1.1rem; font-weight:700;
+    cursor:pointer; box-shadow:0 6px 20px rgba(247,107,157,.4); transition:transform .2s ease;
+    display:none; }
+  .note-go-btn.visible { display:inline-block; }
+  .note-go-btn:hover { transform:translateY(-2px) scale(1.05); }
+  .note-go-btn:active { transform:scale(.95); }
+  .note-close { margin-top:16px; background:transparent; border:2px solid #ffb3c9; color:#d05a8a;
+    padding:8px 24px; border-radius:20px; font-size:.95rem; cursor:pointer; transition:all .2s ease; }
+  .note-close:hover { background:#ffe4ec; }
+
+  /* ===== UI ===== */
+  .ui-top { position:fixed; top:14px; right:14px; display:flex; gap:8px; z-index:30; }
+  .ui-btn { width:42px; height:42px; border-radius:50%; background:rgba(255,255,255,.7);
+    border:2px solid rgba(255,180,210,.5); backdrop-filter:blur(6px); cursor:pointer;
+    font-size:1.1rem; display:flex; align-items:center; justify-content:center;
+    transition:all .2s ease; box-shadow:0 2px 10px rgba(200,120,150,.2); }
+  .ui-btn:hover { background:rgba(255,255,255,.9); transform:scale(1.1); }
+  .ui-btn:active { transform:scale(.92); }
+
+  .ui-bottom { position:fixed; bottom:14px; left:50%; transform:translateX(-50%);
+    display:flex; gap:6px; z-index:30; flex-wrap:wrap; justify-content:center;
+    max-width:96vw; }
+  .action-btn { background:linear-gradient(160deg,#ff8fb5,#f76b9d); color:#fff; border:none;
+    padding:9px 14px; border-radius:30px; font-size:clamp(.7rem,2.2vw,.9rem);
+    font-weight:700; cursor:pointer; box-shadow:0 6px 20px rgba(247,107,157,.35);
+    transition:transform .2s ease, box-shadow .2s ease; white-space:nowrap; }
+  .action-btn:hover { transform:translateY(-2px) scale(1.05); box-shadow:0 8px 25px rgba(247,107,157,.5); }
+  .action-btn:active { transform:scale(.94); }
+
+  #volumePanel { position:fixed; top:14px; left:14px; background:rgba(255,255,255,.75);
+    backdrop-filter:blur(8px); border-radius:16px; padding:10px 14px;
+    display:flex; align-items:center; gap:8px; z-index:30;
+    box-shadow:0 2px 12px rgba(200,120,150,.2); border:2px solid rgba(255,180,210,.4); }
+  #volumePanel input[type="range"] { width:70px; accent-color:#f76b9d; cursor:pointer; }
+  #volumePanel .vol-icon { font-size:1rem; cursor:pointer; user-select:none; }
+
+  /* Режимы */
+  .hug-mode .cat.white { animation:hugWhite 2s ease-in-out infinite; }
+  .hug-mode .cat.gray  { animation:hugGray 2s ease-in-out infinite; }
+  @keyframes hugWhite { 0%,100%{transform:translate(0,0) rotate(0)} 50%{transform:translate(14px,-6px) rotate(6deg)} }
+  @keyframes hugGray  { 0%,100%{transform:translate(0,0) rotate(0)} 50%{transform:translate(-14px,-6px) rotate(-6deg)} }
+
+  .eating .cat { animation:eatCat 1.2s ease-in-out infinite; }
+  @keyframes eatCat { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(6px) scale(1.05,.95)} }
+
+  .sleeping-cats .cat { animation:sleepCat 3s ease-in-out infinite; }
+  @keyframes sleepCat { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(4px) scale(1.02,.98)} }
+  .sleeping-cats .cat .eye { animation:closedEyes 3s ease-in-out infinite; }
+  @keyframes closedEyes { 0%,100%{transform:scaleY(.1)} 50%{transform:scaleY(.15)} }
+
+  .scratch .cat { animation:scratchCat 1.5s ease-in-out infinite; }
+  @keyframes scratchCat { 0%,100%{transform:rotate(0) translateY(0)} 25%{transform:rotate(-6deg) translateY(-3px)} 75%{transform:rotate(6deg) translateY(-3px)} }
+  .scratch .cat .eye { animation:closedEyes 1.5s ease-in-out infinite; }
+
+  .kiss .cat { animation:kissCat 1s ease; }
+  @keyframes kissCat { 0%{transform:scale(1)} 50%{transform:scale(1.15) rotate(-5deg)} 100%{transform:scale(1)} }
+
+  .blanket { position:absolute; bottom:34%; left:50%; transform:translateX(-50%);
+    width:min(200px,44vw); height:min(60px,14vw);
+    background:linear-gradient(160deg,#ffd6e3,#ffb3c9);
+    border-radius:12px 12px 20px 20px;
+    box-shadow:0 4px 15px var(--shadow);
+    z-index:6; opacity:0; transition:opacity .6s ease, transform .6s ease;
+    pointer-events:none; }
+  .blanket.visible { opacity:1; transform:translateX(-50%) translateY(-10px); }
+  .blanket::before { content:'💤'; position:absolute; top:-20px; right:10%;
+    font-size:1.4rem; animation:zzz 2s ease-in-out infinite; }
+
+  .nightlight { position:absolute; bottom:30%; left:8%;
+    width:min(60px,12vw); height:min(80px,16vw);
+    background:linear-gradient(160deg,#ffe9a8,#ffd070);
+    border-radius:50% 50% 30% 30%;
+    box-shadow:0 0 40px 15px rgba(255,220,150,.6);
+    z-index:4; opacity:0; transition:opacity .6s ease; pointer-events:none; }
+  .nightlight.visible { opacity:1; animation:lampGlow 2s ease-in-out infinite; }
+  @keyframes lampGlow { 0%,100%{box-shadow:0 0 40px 15px rgba(255,220,150,.6)} 50%{box-shadow:0 0 60px 25px rgba(255,220,150,.8)} }
+  .nightlight::before { content:''; position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+    width:70%; height:14px; background:#e8a86b; border-radius:50% 50% 0 0/100% 100% 0 0; }
+
+  .dance .cat.white { animation:danceWhite .8s ease-in-out infinite; }
+  .dance .cat.gray  { animation:danceGray .8s ease-in-out infinite; }
+  @keyframes danceWhite { 0%,100%{transform:translateY(0) rotate(0)} 25%{transform:translateY(-15px) rotate(-8deg)} 50%{transform:translateY(0) rotate(0)} 75%{transform:translateY(-15px) rotate(8deg)} }
+  @keyframes danceGray { 0%,100%{transform:translateY(0) rotate(0)} 25%{transform:translateY(-15px) rotate(8deg)} 50%{transform:translateY(0) rotate(0)} 75%{transform:translateY(-15px) rotate(-8deg)} }
+
+  .food-piece { position:fixed; font-size:1.5rem; z-index:10;
+    animation:foodDrop 1.2s ease-in forwards; pointer-events:none; }
+  @keyframes foodDrop { 0%{opacity:0; transform:translateY(-30px) scale(.5)} 20%{opacity:1; transform:translateY(0) scale(1)} 100%{opacity:0; transform:translateY(40px) scale(.8)} }
+
+  .timing-bar { position:fixed; bottom:120px; left:50%; transform:translateX(-50%);
+    width:min(300px,80vw); height:30px; background:rgba(255,255,255,.8);
+    border-radius:15px; border:3px solid #ffb3c9; overflow:hidden; z-index:60;
+    box-shadow:0 4px 20px rgba(200,120,150,.3); }
+  .timing-target { position:absolute; left:50%; top:0; bottom:0; width:15%; transform:translateX(-50%);
+    background:rgba(255,150,190,.4); border-left:2px dashed #f76b9d; border-right:2px dashed #f76b9d; }
+  .timing-cursor { position:absolute; top:0; bottom:0; width:6px; background:#f76b9d;
+    border-radius:3px; animation:timingMove 1.5s ease-in-out infinite alternate; }
+  @keyframes timingMove { 0%{left:0} 100%{left:calc(100% - 6px)} }
+  .timing-hint { position:fixed; bottom:160px; left:50%; transform:translateX(-50%);
+    color:#fff; font-weight:700; font-size:1rem; text-shadow:0 2px 8px rgba(200,100,140,.5);
+    z-index:60; text-align:center; }
+
+  /* Колыбельная */
+  .lullaby .cat { animation:sleepCat 4s ease-in-out infinite; }
+  .lullaby .cat .eye { animation:closedEyes 4s ease-in-out infinite; }
+  .lullaby .room-bg { filter:brightness(0.85); }
+  .note { position:fixed; font-size:1.4rem; pointer-events:none;
+    animation:noteFloat 3s ease-out forwards; z-index:25; opacity:0; }
+  @keyframes noteFloat { 0%{opacity:0; transform:translateY(0) scale(.6) rotate(0)} 15%{opacity:1; transform:translateY(-15px) scale(1) rotate(-10deg)} 100%{opacity:0; transform:translateY(-120px) scale(1.2) rotate(15deg)} }
+
+  @media (max-width:500px) {
+    .nightstand,.basket { bottom:32%; }
+    .cats-area { bottom:36%; }
+    .ui-bottom { gap:4px; }
+    .action-btn { padding:8px 12px; font-size:.7rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ДОМИК -->
+<div id="doorScreen">
+  <div class="house">
+    <div class="roof"></div>
+    <div class="wall"></div>
+    <div class="house-window left"></div>
+    <div class="house-window right"></div>
+    <div class="door" id="door"></div>
+  </div>
+  <div class="door-hint">нажми на дверь 🐾</div>
+</div>
+
+<!-- КОМНАТА -->
+<div id="roomScreen">
+  <div class="room-bg" id="roomBg"></div>
+  <div class="floor"><div class="rug"></div></div>
+
+  <div class="window" id="window" title="сменить время суток">
+    <div class="sun-moon"></div>
+    <div class="stars" id="stars"></div>
+    <div class="curtain left"></div>
+    <div class="curtain right"></div>
+  </div>
+
+  <div class="nightstand" id="nightstand" title="записочки"><div class="envelope">💌</div></div>
+  <div class="basket" id="basket" title="покормить">🍪</div>
+  <div class="bed" id="bed" title="уложить спать"></div>
+
+  <div class="cats-area" id="catsArea">
+    <!-- Белая кошечка -->
+    <div class="cat white" id="catWhite">
+      <svg viewBox="0 0 120 120">
+        <path class="tail" d="M95 85 Q115 80 112 60 Q110 50 105 52" stroke="#f0e6ea" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <ellipse cx="60" cy="88" rx="38" ry="28" fill="#fff"/>
+        <ellipse cx="60" cy="88" rx="38" ry="28" fill="none" stroke="#f0e6ea" stroke-width="1.5"/>
+        <circle cx="60" cy="52" r="30" fill="#fff"/>
+        <circle cx="60" cy="52" r="30" fill="none" stroke="#f0e6ea" stroke-width="1.5"/>
+        <path d="M38 32 L34 12 L52 26 Z" fill="#fff" stroke="#f0e6ea" stroke-width="1.5"/>
+        <path d="M82 32 L86 12 L68 26 Z" fill="#fff" stroke="#f0e6ea" stroke-width="1.5"/>
+        <path d="M40 30 L37 17 L48 26 Z" fill="#ffd6e3"/>
+        <path d="M80 30 L83 17 L72 26 Z" fill="#ffd6e3"/>
+        <g class="eye"><ellipse cx="49" cy="50" rx="4" ry="5" fill="#3a2a30"/><circle cx="50" cy="48" r="1.5" fill="#fff"/></g>
+        <g class="eye"><ellipse cx="71" cy="50" rx="4" ry="5" fill="#3a2a30"/><circle cx="72" cy="48" r="1.5" fill="#fff"/></g>
+        <path d="M60 58 L57 61 L63 61 Z" fill="#ff9ec0"/>
+        <path d="M60 62 Q56 66 53 63 M60 62 Q64 66 67 63" stroke="#ff9ec0" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <circle cx="42" cy="58" r="4" fill="#ffd6e3" opacity=".7"/>
+        <circle cx="78" cy="58" r="4" fill="#ffd6e3" opacity=".7"/>
+        <ellipse cx="48" cy="110" rx="8" ry="5" fill="#fff" stroke="#f0e6ea" stroke-width="1.5"/>
+        <ellipse cx="72" cy="110" rx="8" ry="5" fill="#fff" stroke="#f0e6ea" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <!-- Серый котик -->
+    <div class="cat gray" id="catGray">
+      <svg viewBox="0 0 120 120">
+        <path class="tail" d="M95 85 Q115 80 112 60 Q110 50 105 52" stroke="#a8a0a8" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <ellipse cx="60" cy="88" rx="38" ry="28" fill="#b8b0b8"/>
+        <ellipse cx="60" cy="88" rx="38" ry="28" fill="none" stroke="#a8a0a8" stroke-width="1.5"/>
+        <circle cx="60" cy="52" r="30" fill="#b8b0b8"/>
+        <circle cx="60" cy="52" r="30" fill="none" stroke="#a8a0a8" stroke-width="1.5"/>
+        <path d="M38 32 L34 12 L52 26 Z" fill="#b8b0b8" stroke="#a8a0a8" stroke-width="1.5"/>
+        <path d="M82 32 L86 12 L68 26 Z" fill="#b8b0b8" stroke="#a8a0a8" stroke-width="1.5"/>
+        <path d="M40 30 L37 17 L48 26 Z" fill="#ffb3c9"/>
+        <path d="M80 30 L83 17 L72 26 Z" fill="#ffb3c9"/>
+        <path d="M50 28 L52 22 M60 26 L60 20 M70 28 L68 22" stroke="#9a929a" stroke-width="2" stroke-linecap="round"/>
+        <g class="eye"><ellipse cx="49" cy="50" rx="4" ry="5" fill="#3a2a30"/><circle cx="50" cy="48" r="1.5" fill="#fff"/></g>
+        <g class="eye"><ellipse cx="71" cy="50" rx="4" ry="5" fill="#3a2a30"/><circle cx="72" cy="48" r="1.5" fill="#fff"/></g>
+        <path d="M60 58 L57 61 L63 61 Z" fill="#ff9ec0"/>
+        <path d="M60 62 Q56 66 53 63 M60 62 Q64 66 67 63" stroke="#ff9ec0" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <circle cx="42" cy="58" r="4" fill="#ffb3c9" opacity=".6"/>
+        <circle cx="78" cy="58" r="4" fill="#ffb3c9" opacity=".6"/>
+        <ellipse cx="48" cy="110" rx="8" ry="5" fill="#b8b0b8" stroke="#a8a0a8" stroke-width="1.5"/>
+        <ellipse cx="72" cy="110" rx="8" ry="5" fill="#b8b0b8" stroke="#a8a0a8" stroke-width="1.5"/>
+      </svg>
+    </div>
+  </div>
+
+  <div id="volumePanel">
+    <span class="vol-icon" id="volIcon" title="выключить звук">🔊</span>
+    <input type="range" id="volumeSlider" min="0" max="100" value="70">
+  </div>
+
+  <div class="ui-top">
+    <button class="ui-btn" id="btnCall" title="позвать котиков">🐾</button>
+    <button class="ui-btn" id="btnSound" title="звук">🔊</button>
+  </div>
+
+  <div class="ui-bottom">
+    <button class="action-btn" id="btnHug">🤗 погладить обоих</button>
+    <button class="action-btn" id="btnNote">💌 записочка</button>
+    <button class="action-btn" id="btnPlay">🎀 поиграть</button>
+    <button class="action-btn" id="btnScratch">✋ почесать за ушком</button>
+    <button class="action-btn" id="btnKiss">😘 поцеловать</button>
+    <button class="action-btn" id="btnCover">🛏️ укрыть одеялом</button>
+    <button class="action-btn" id="btnFeedHand">🍪 покормить с руки</button>
+    <button class="action-btn" id="btnNightlight">🌙 ночник</button>
+    <button class="action-btn" id="btnDance">💃 потанцевать</button>
+    <button class="action-btn" id="btnLullaby">🎵 колыбельная</button>
+  </div>
+</div>
+
+<!-- ЗАПИСОЧКА -->
+<div id="noteOverlay">
+  <div class="note-card">
+    <div class="note-text" id="noteText"></div>
+    <button class="note-go-btn" id="noteGoBtn">го</button>
+    <br>
+    <button class="note-close" id="noteCloseBtn">закрыть</button>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// ЗАПИСОЧКИ (25 штук)
+// ================================================================
+const NOTES = [
+  // твои исходные — с твоими буквами
+  "я тя люблю",
+  "хочу к те",
+  "добрае утро кирилл",
+  "сладких снов кирилл",
+  "ты мой хохотунчик",
+  "го обнимаца",
+  "скучаю по те",
+  "ты мой хороши",
+
+  // новые — нормальные буквы
+  "ты самый любимый",
+  "ты самый хороший",
+  "ты самый нежный",
+  "ты мой самый родной",
+  "ты мой самый близкий",
+  "ты мой самый любимый человечек",
+  "хочу к те на ручки",
+  "хочу к те прижаться",
+  "хочу с тобой рядом",
+  "хочу к те домой",
+  "ну возьми меня на ручки",
+  "ты моя радость",
+  "ты моя любовь",
+  "я тя оч люблю",
+  "я так тя люблю",
+  "я тя обнимаю",
+  "я тя целую"
+];
+
+let lastNoteIndex = -1;
+function getRandomNote() {
+  let idx;
+  do { idx = Math.floor(Math.random() * NOTES.length); }
+  while (idx === lastNoteIndex && NOTES.length > 1);
+  lastNoteIndex = idx;
+  return NOTES[idx];
+}
+
+// ================================================================
+// ЗВУКИ
+// ================================================================
+let audioCtx = null, masterGain = null, soundEnabled = true, volume = 0.7;
+
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = volume;
+  masterGain.connect(audioCtx.destination);
+}
+function ensureAudio() {
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playMeow(pitch = 1) {
+  if (!soundEnabled) return;
+  ensureAudio();
+  const now = audioCtx.currentTime;
+  const dur1 = 0.18, dur2 = 0.42;
+  const t1 = now, t2 = now + dur1, t3 = t2 + dur2;
+
+  const osc = audioCtx.createOscillator();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(750 * pitch, t1);
+  osc.frequency.linearRampToValueAtTime(950 * pitch, t2);
+  osc.frequency.exponentialRampToValueAtTime(620 * pitch, t2 + 0.05);
+  osc.frequency.exponentialRampToValueAtTime(420 * pitch, t3);
+
+  const vib = audioCtx.createOscillator();
+  const vibGain = audioCtx.createGain();
+  vib.frequency.value = 6;
+  vibGain.gain.value = 8 * pitch;
+  vib.connect(vibGain); vibGain.connect(osc.frequency);
+
+  const f1 = audioCtx.createBiquadFilter();
+  f1.type = 'bandpass'; f1.frequency.value = 800; f1.Q.value = 4;
+  const g1 = audioCtx.createGain(); g1.gain.value = 1.0;
+
+  const f2 = audioCtx.createBiquadFilter();
+  f2.type = 'bandpass'; f2.frequency.value = 1900; f2.Q.value = 5;
+  const g2 = audioCtx.createGain(); g2.gain.value = 0.6;
+
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0, t1);
+  gain.gain.linearRampToValueAtTime(0.22, t1 + 0.04);
+  gain.gain.linearRampToValueAtTime(0.20, t2);
+  gain.gain.linearRampToValueAtTime(0.14, t2 + 0.1);
+  gain.gain.exponentialRampToValueAtTime(0.001, t3);
+
+  osc.connect(f1); f1.connect(g1); g1.connect(gain);
+  osc.connect(f2); f2.connect(g2); g2.connect(gain);
+  gain.connect(masterGain);
+
+  osc.start(t1); vib.start(t1);
+  osc.stop(t3); vib.stop(t3);
+}
+
+function playPurr(duration = 1.8) {
+  if (!soundEnabled) return;
+  ensureAudio();
+  const now = audioCtx.currentTime;
+
+  const osc = audioCtx.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(28, now);
+
+  const lfo = audioCtx.createOscillator();
+  lfo.type = 'sine'; lfo.frequency.value = 22;
+  const lfoGain = audioCtx.createGain();
+  lfoGain.gain.value = 10;
+  lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+
+  const breath = audioCtx.createOscillator();
+  breath.type = 'sine'; breath.frequency.value = 0.6;
+  const breathGain = audioCtx.createGain();
+  breathGain.gain.value = 0.05;
+  breath.connect(breathGain);
+
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(0.12, now + 0.15);
+  gain.gain.setValueAtTime(0.12, now + duration - 0.3);
+  gain.gain.linearRampToValueAtTime(0, now + duration);
+
+  const lp = audioCtx.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 200;
+
+  osc.connect(lp); lp.connect(gain); gain.connect(masterGain);
+  breathGain.connect(gain.gain);
+
+  osc.start(now); lfo.start(now); breath.start(now);
+  osc.stop(now + duration); lfo.stop(now + duration); breath.stop(now + duration);
+}
+
+function playBell(freq = 523.25, dur = 1.8) {
+  if (!soundEnabled) return;
+  ensureAudio();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(0.07, now + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  osc.connect(gain); gain.connect(masterGain);
+  osc.start(now); osc.stop(now + dur + 0.1);
+}
+
+function playHugSound() {
+  if (!soundEnabled) return;
+  playBell(523.25, 1.5);
+  setTimeout(() => playBell(659.25, 1.5), 150);
+  setTimeout(() => playBell(783.99, 1.5), 300);
+}
+
+// ================================================================
+// ПЕРЕХОД
+// ================================================================
+const door = document.getElementById('door');
+const doorScreen = document.getElementById('doorScreen');
+const roomScreen = document.getElementById('roomScreen');
+
+door.addEventListener('click', () => {
+  ensureAudio(); playMeow(1.0);
+  door.classList.add('open');
+  setTimeout(() => {
+    doorScreen.classList.add('hidden');
+    roomScreen.classList.add('visible');
+    setTimeout(() => playMeow(0.9), 600);
+    setTimeout(() => playPurr(1.2), 1000);
+  }, 900);
+});
+
+// ================================================================
+// ЗВЁЗДЫ
+// ================================================================
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 14; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const sz = Math.random() * 3 + 1.5;
+  s.style.width = sz + 'px'; s.style.height = sz + 'px';
+  s.style.left = Math.random() * 90 + '%';
+  s.style.top = Math.random() * 80 + '%';
+  s.style.animationDelay = Math.random() * 2 + 's';
+  starsEl.appendChild(s);
+}
+
+// ================================================================
+// КОТИКИ
+// ================================================================
+const catWhite = document.getElementById('catWhite');
+const catGray = document.getElementById('catGray');
+const catsArea = document.getElementById('catsArea');
+
+function showBubble(cat, text) {
+  const b = document.createElement('div');
+  b.className = 'bubble'; b.textContent = text;
+  cat.appendChild(b);
+  setTimeout(() => b.remove(), 1300);
+}
+
+function reactCat(cat, { sound, bubble, pitch = 1 }) {
+  cat.classList.remove('reacting');
+  void cat.offsetWidth;
+  cat.classList.add('reacting');
+  setTimeout(() => cat.classList.remove('reacting'), 650);
+  if (bubble) showBubble(cat, bubble);
+  if (sound === 'meow') playMeow(pitch);
+  if (sound === 'purr') playPurr(1.4);
+}
+
+catWhite.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const v = [
+    { sound:'meow', bubble:'мяу', pitch:1.15 },
+    { sound:'meow', bubble:'мяу!', pitch:1.35 },
+    { sound:'meow', bubble:'мррряу', pitch:1.05 },
+    { sound:'purr', bubble:'мурр' }
+  ][Math.floor(Math.random()*4)];
+  reactCat(catWhite, v);
+});
+
+catGray.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const v = [
+    { sound:'purr', bubble:'мррр' },
+    { sound:'purr', bubble:'муррр' },
+    { sound:'meow', bubble:'мяу', pitch:0.85 },
+    { sound:'meow', bubble:'мрряу', pitch:0.9 }
+  ][Math.floor(Math.random()*4)];
+  reactCat(catGray, v);
+});
+
+// ================================================================
+// ОБНИМАШКИ
+// ================================================================
+const btnHug = document.getElementById('btnHug');
+function doHug() {
+  roomScreen.classList.add('hug-mode');
+  playHugSound();
+  showBubble(catWhite, 'мурр 💕');
+  showBubble(catGray, 'мурр 💕');
+  for (let i = 0; i < 6; i++) setTimeout(() => spawnHeart(), i * 150);
+  setTimeout(() => roomScreen.classList.remove('hug-mode'), 2500);
+}
+btnHug.addEventListener('click', doHug);
+
+function spawnHeart() {
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.textContent = ['💕','💗','💖','💞'][Math.floor(Math.random()*4)];
+  const rect = catsArea.getBoundingClientRect();
+  h.style.left = (rect.left + rect.width * (0.2 + Math.random() * 0.6)) + 'px';
+  h.style.top = (rect.top + rect.height * 0.1) + 'px';
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 1900);
+}
+
+// ================================================================
+// ЗАПИСОЧКИ
+// ================================================================
+const noteOverlay = document.getElementById('noteOverlay');
+const noteText = document.getElementById('noteText');
+const noteGoBtn = document.getElementById('noteGoBtn');
+const noteCloseBtn = document.getElementById('noteCloseBtn');
+const btnNote = document.getElementById('btnNote');
+const nightstand = document.getElementById('nightstand');
+
+function openNote() {
+  const note = getRandomNote();
+  noteText.textContent = note;
+  if (note === 'го обнимаца') noteGoBtn.classList.add('visible');
+  else noteGoBtn.classList.remove('visible');
+  noteOverlay.classList.add('visible');
+  playBell(659.25, 1.2);
+}
+function closeNote() { noteOverlay.classList.remove('visible'); }
+
+btnNote.addEventListener('click', (e) => { e.stopPropagation(); openNote(); });
+nightstand.addEventListener('click', (e) => { e.stopPropagation(); openNote(); });
+noteCloseBtn.addEventListener('click', closeNote);
+noteOverlay.addEventListener('click', (e) => { if (e.target === noteOverlay) closeNote(); });
+noteGoBtn.addEventListener('click', () => { closeNote(); setTimeout(doHug, 300); });
+
+// ================================================================
+// КОРМЛЕНИЕ (из корзинки)
+// ================================================================
+const basket = document.getElementById('basket');
+basket.addEventListener('click', (e) => {
+  e.stopPropagation();
+  roomScreen.classList.add('eating');
+  playPurr(1.6);
+  showBubble(catWhite, 'ням 🍪');
+  showBubble(catGray, 'ням 🍪');
+  setTimeout(() => roomScreen.classList.remove('eating'), 2000);
+});
+
+// ================================================================
+// СОН
+// ================================================================
+const bed = document.getElementById('bed');
+let catsSleeping = false;
+bed.addEventListener('click', (e) => {
+  e.stopPropagation();
+  catsSleeping = !catsSleeping;
+  if (catsSleeping) {
+    roomScreen.classList.add('sleeping-cats');
+    bed.classList.add('sleeping');
+    playPurr(2.5);
+    showBubble(catWhite, '💤');
+    showBubble(catGray, '💤');
+  } else {
+    roomScreen.classList.remove('sleeping-cats');
+    bed.classList.remove('sleeping');
+    playMeow(0.9);
+  }
+});
+
+// ================================================================
+// ОКНО
+// ================================================================
+const windowEl = document.getElementById('window');
+const roomBg = document.getElementById('roomBg');
+windowEl.addEventListener('click', (e) => {
+  e.stopPropagation();
+  windowEl.classList.toggle('night');
+  roomBg.classList.toggle('night');
+  playBell(windowEl.classList.contains('night') ? 392 : 523.25, 1.2);
+});
+
+// ================================================================
+// ЗВУК
+// ================================================================
+const volumeSlider = document.getElementById('volumeSlider');
+const volIcon = document.getElementById('volIcon');
+const btnSound = document.getElementById('btnSound');
+
+volumeSlider.addEventListener('input', (e) => {
+  volume = e.target.value / 100;
+  if (masterGain) masterGain.gain.value = soundEnabled ? volume : 0;
+  volIcon.textContent = volume === 0 ? '🔇' : (volume < 0.4 ? '🔉' : '🔊');
+});
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  if (masterGain) masterGain.gain.value = soundEnabled ? volume : 0;
+  volIcon.textContent = soundEnabled ? '🔊' : '🔇';
+  btnSound.textContent = soundEnabled ? '🔊' : '🔇';
+}
+volIcon.addEventListener('click', toggleSound);
+btnSound.addEventListener('click', toggleSound);
+
+// ================================================================
+// ПОЗВАТЬ
+// ================================================================
+document.getElementById('btnCall').addEventListener('click', (e) => {
+  e.stopPropagation();
+  playMeow(1.1);
+  setTimeout(() => playMeow(0.95), 250);
+  showBubble(catWhite, 'мяу?');
+  showBubble(catGray, 'мрр?');
+  [catWhite, catGray].forEach((c, i) => {
+    setTimeout(() => {
+      c.classList.remove('reacting'); void c.offsetWidth; c.classList.add('reacting');
+      setTimeout(() => c.classList.remove('reacting'), 650);
+    }, i * 200);
+  });
+});
+
+// ================================================================
+// ПОИГРАТЬ
+// ================================================================
+document.getElementById('btnPlay').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const bow = document.createElement('div');
+  bow.textContent = '🎀';
+  bow.style.cssText = 'position:fixed; font-size:2rem; z-index:40; pointer-events:none; left:50%; top:50%; transform:translate(-50%,-50%); transition:all .8s ease;';
+  document.body.appendChild(bow);
+  playMeow(1.2);
+  let steps = 0;
+  const interval = setInterval(() => {
+    bow.style.left = (20 + Math.random() * 60) + '%';
+    bow.style.top = (20 + Math.random() * 50) + '%';
+    steps++;
+    if (steps === 1) playMeow(1.3);
+    if (steps === 2) playMeow(1.1);
+    if (steps >= 4) {
+      clearInterval(interval);
+      bow.style.opacity = '0';
+      setTimeout(() => bow.remove(), 800);
+      playMeow(0.95);
+    }
+  }, 400);
+  showBubble(catWhite, 'мяу!');
+  showBubble(catGray, 'мяу!');
+});
+
+// ================================================================
+// ПОЧЕСАТЬ ЗА УШКОМ
+// ================================================================
+document.getElementById('btnScratch').addEventListener('click', (e) => {
+  e.stopPropagation();
+  roomScreen.classList.add('scratch');
+  playPurr(2.5);
+  showBubble(catWhite, 'мррр 😌');
+  showBubble(catGray, 'муррр 😌');
+  setTimeout(() => roomScreen.classList.remove('scratch'), 2500);
+});
+
+// ================================================================
+// ПОЦЕЛОВАТЬ
+// ================================================================
+document.getElementById('btnKiss').addEventListener('click', (e) => {
+  e.stopPropagation();
+  roomScreen.classList.add('kiss');
+  playBell(783.99, 1.5);
+  setTimeout(() => playBell(1046.5, 1.5), 200);
+  showBubble(catWhite, '😘');
+  showBubble(catGray, '😘');
+  for (let i = 0; i < 4; i++) setTimeout(() => spawnHeart(), i * 200);
+  setTimeout(() => roomScreen.classList.remove('kiss'), 1000);
+});
+
+// ================================================================
+// УКРЫТЬ ОДЕЯЛОМ
+// ================================================================
+let blanketEl = null;
+document.getElementById('btnCover').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (blanketEl) return;
+  blanketEl = document.createElement('div');
+  blanketEl.className = 'blanket';
+  roomScreen.appendChild(blanketEl);
+  setTimeout(() => blanketEl.classList.add('visible'), 50);
+  playPurr(2);
+  showBubble(catWhite, '💤');
+  showBubble(catGray, '💤');
+  setTimeout(() => {
+    if (blanketEl) {
+      blanketEl.classList.remove('visible');
+      setTimeout(() => { blanketEl.remove(); blanketEl = null; }, 700);
+    }
+  }, 8000);
+});
+
+// ================================================================
+// ПОКОРМИТЬ С РУКИ (мини-игра)
+// ================================================================
+document.getElementById('btnFeedHand').addEventListener('click', (e) => {
+  e.stopPropagation();
+  startTimingGame();
+});
+
+function startTimingGame() {
+  if (document.querySelector('.timing-bar')) return;
+  const bar = document.createElement('div');
+  bar.className = 'timing-bar';
+  bar.innerHTML = '<div class="timing-target"></div><div class="timing-cursor"></div>';
+  const hint = document.createElement('div');
+  hint.className = 'timing-hint';
+  hint.textContent = 'нажми когда курсор в розовой зоне 🍪';
+  document.body.appendChild(bar);
+  document.body.appendChild(hint);
+
+  let done = false;
+  const handler = () => {
+    if (done) return;
+    done = true;
+    const cursor = bar.querySelector('.timing-cursor');
+    const cursorRect = cursor.getBoundingClientRect();
+    const target = bar.querySelector('.timing-target');
+    const targetRect = target.getBoundingClientRect();
+    const hit = cursorRect.left + cursorRect.width / 2 >= targetRect.left &&
+                cursorRect.left + cursorRect.width / 2 <= targetRect.right;
+    bar.remove(); hint.remove();
+    document.removeEventListener('click', handler);
+
+    if (hit) {
+      playPurr(2); playMeow(1.2);
+      showBubble(catWhite, 'ням! 😋');
+      showBubble(catGray, 'ням! 😋');
+      for (let i = 0; i < 3; i++) setTimeout(() => spawnFood(), i * 150);
+    } else {
+      playMeow(0.8);
+      showBubble(catWhite, 'мяу?');
+      showBubble(catGray, 'мрр...');
+    }
+  };
+  setTimeout(() => document.addEventListener('click', handler, { once: true }), 100);
+  setTimeout(() => {
+    if (!done) {
+      done = true;
+      bar.remove(); hint.remove();
+      document.removeEventListener('click', handler);
+    }
+  }, 4000);
+}
+
+function spawnFood() {
+  const f = document.createElement('div');
+  f.className = 'food-piece';
+  f.textContent = ['🍪','🐟','🍗','🧁'][Math.floor(Math.random()*4)];
+  const rect = catsArea.getBoundingClientRect();
+  f.style.left = (rect.left + rect.width * (0.3 + Math.random() * 0.4)) + 'px';
+  f.style.top = (rect.top + 20) + 'px';
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 1300);
+}
+
+// ================================================================
+// НОЧНИК
+// ================================================================
+let nightlightEl = null;
+document.getElementById('btnNightlight').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (!nightlightEl) {
+    nightlightEl = document.createElement('div');
+    nightlightEl.className = 'nightlight';
+    roomScreen.appendChild(nightlightEl);
+    setTimeout(() => nightlightEl.classList.add('visible'), 50);
+    playBell(392, 1.5);
+  } else {
+    nightlightEl.classList.remove('visible');
+    setTimeout(() => { nightlightEl.remove(); nightlightEl = null; }, 700);
+    playBell(523.25, 1);
+  }
+});
+
+// ================================================================
+// ПОТАНЦЕВАТЬ
+// ================================================================
+document.getElementById('btnDance').addEventListener('click', (e) => {
+  e.stopPropagation();
+  roomScreen.classList.add('dance');
+  playMeow(1.1);
+  setTimeout(() => playMeow(1.3), 400);
+  setTimeout(() => playMeow(1.0), 800);
+  setTimeout(() => playMeow(1.2), 1200);
+  setTimeout(() => playMeow(0.95), 1600);
+  showBubble(catWhite, '🎵');
+  showBubble(catGray, '🎵');
+  setTimeout(() => roomScreen.classList.remove('dance'), 3000);
+});
+
+// ================================================================
+// КОЛЫБЕЛЬНАЯ
+// ================================================================
+let lullabyPlaying = false;
+let lullabyTimer = null;
+
+const LULLABY_MELODY = [
+  { f: 392.00, d: 0.5 }, { f: 392.00, d: 0.5 }, { f: 440.00, d: 0.7 }, { f: 392.00, d: 0.7 },
+  { f: 349.23, d: 0.5 }, { f: 329.63, d: 0.7 }, { f: 293.66, d: 1.0 },
+  { f: 392.00, d: 0.5 }, { f: 392.00, d: 0.5 }, { f: 440.00, d: 0.7 }, { f: 392.00, d: 0.7 },
+  { f: 349.23, d: 0.5 }, { f: 329.63, d: 0.7 }, { f: 261.63, d: 1.2 },
+  { f: 293.66, d: 0.5 }, { f: 293.66, d: 0.5 }, { f: 329.63, d: 0.7 }, { f: 293.66, d: 0.7 },
+  { f: 261.63, d: 0.5 }, { f: 246.94, d: 0.7 }, { f: 220.00, d: 1.0 },
+  { f: 392.00, d: 0.5 }, { f: 392.00, d: 0.5 }, { f: 440.00, d: 0.7 }, { f: 392.00, d: 0.7 },
+  { f: 349.23, d: 0.5 }, { f: 329.63, d: 0.7 }, { f: 261.63, d: 1.5 }
+];
+
+function playLullabyNote(freq, dur) {
+  if (!soundEnabled) return;
+  ensureAudio();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, now);
+
+  const vib = audioCtx.createOscillator();
+  vib.type = 'sine'; vib.frequency.value = 5;
+  const vibGain = audioCtx.createGain();
+  vibGain.gain.value = 3;
+  vib.connect(vibGain); vibGain.connect(osc.frequency);
+
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(0.09, now + 0.05);
+  gain.gain.setValueAtTime(0.09, now + dur - 0.2);
+  gain.gain.linearRampToValueAtTime(0, now + dur);
+
+  const lp = audioCtx.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 1500;
+
+  osc.connect(lp); lp.connect(gain); gain.connect(masterGain);
+  osc.start(now); vib.start(now);
+  osc.stop(now + dur + 0.05); vib.stop(now + dur + 0.05);
+}
+
+function startLullaby() {
+  lullabyPlaying = true;
+  roomScreen.classList.add('lullaby');
+  roomBg.classList.add('night');
+  windowEl.classList.add('night');
+  let i = 0;
+  const playNext = () => {
+    if (!lullabyPlaying) return;
+    const note = LULLABY_MELODY[i];
+    playLullabyNote(note.f, note.d);
+    if (Math.random() < 0.4) spawnNote();
+    i = (i + 1) % LULLABY_MELODY.length;
+    lullabyTimer = setTimeout(playNext, note.d * 1000);
+  };
+  playNext();
+}
+
+function stopLullaby() {
+  lullabyPlaying = false;
+  if (lullabyTimer) clearTimeout(lullabyTimer);
+  roomScreen.classList.remove('lullaby');
+}
+
+function spawnNote() {
+  const n = document.createElement('div');
+  n.className = 'note';
+  n.textContent = ['🎵','🎶','♪'][Math.floor(Math.random()*3)];
+  const rect = catsArea.getBoundingClientRect();
+  n.style.left = (rect.left + rect.width * (0.2 + Math.random() * 0.6)) + 'px';
+  n.style.top = (rect.top + 10) + 'px';
+  document.body.appendChild(n);
+  setTimeout(() => n.remove(), 3100);
+}
+
+document.getElementById('btnLullaby').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (lullabyPlaying) {
+    stopLullaby();
+    document.getElementById('btnLullaby').textContent = '🎵 колыбельная';
+  } else {
+    startLullaby();
+    document.getElementById('btnLullaby').textContent = '⏹ остановить';
+    showBubble(catWhite, '💤');
+    showBubble(catGray, '💤');
+  }
+});
+
+// ================================================================
+// ЛАПКИ-СЛЕДЫ ПРИ КЛИКЕ ПО ФОНУ
+// ================================================================
+document.body.addEventListener('click', (e) => {
+  if (!roomScreen.classList.contains('visible')) return;
+  const paw = document.createElement('div');
+  paw.className = 'paw-print';
+  paw.textContent = '🐾';
+  paw.style.left = (e.clientX - 10) + 'px';
+  paw.style.top = (e.clientY - 10) + 'px';
+  document.body.appendChild(paw);
+  setTimeout(() => paw.remove(), 2000);
+});
+
+// ================================================================
+// КОТИКИ ИНОГДА ХОДЯТ
+// ================================================================
+setInterval(() => {
+  if (!roomScreen.classList.contains('visible')) return;
+  if (roomScreen.classList.contains('hug-mode') ||
+      roomScreen.classList.contains('eating') ||
+      roomScreen.classList.contains('sleeping-cats') ||
+      roomScreen.classList.contains('lullaby')) return;
+  const cat = Math.random() < 0.5 ? catWhite : catGray;
+  const dx = (Math.random() - 0.5) * 40;
+  cat.style.transform = `translateX(${dx}px)`;
+  setTimeout(() => { cat.style.transform = ''; }, 3000);
+}, 7000);
+
+// ================================================================
+// РАЗБЛОКИРОВКА АУДИО
+// ================================================================
+document.body.addEventListener('click', () => ensureAudio(), { once: true });
+document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+
+// ================================================================
+// ФОНОВЫЕ КОЛОКОЛЬЧИКИ
+// ================================================================
+setInterval(() => {
+  if (soundEnabled && roomScreen.classList.contains('visible') && !lullabyPlaying) {
+    if (Math.random() < 0.25) playBell(523.25 + Math.random() * 300, 2.2);
+  }
+}, 8000);
+</script>
+</body>
+</html>
